@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tenant-a-hello-world
+  namespace: argocd
+spec:
+  project: tenant-a
+  source:
+    repoURL: https://github.com/jmazumder/argo-cd-apps.git
+    targetRevision: main
+    path: manifests/hello-world
+  destination:
+    name: tenant-a
+    namespace: tenant-a
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
