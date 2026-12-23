@@ -1,20 +1,32 @@
 apiVersion: argoproj.io/v1alpha1
-kind: Application
+kind: ApplicationSet
 metadata:
-  name: tenant-b-nginx
+  name: tenant-nginx
   namespace: argocd
 spec:
-  project: tenant-b
-  source:
-    repoURL: https://github.com/jmazumder/argo-cd-apps.git
-    targetRevision: main
-    path: manifests/nginx
-  destination:
-    name: tenant-b
-    namespace: tenant-b
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            tenant: "true"
+  template:
+    metadata:
+      name: '{{.name}}-nginx'
+    spec:
+      project: '{{.name}}'
+      source:
+        repoURL: https://github.com/jmazumder/argo-cd-apps.git
+        targetRevision: main
+        path: manifests/nginx
+      destination:
+        name: '{{.name}}'
+        namespace: nginx
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,20 +1,32 @@
 apiVersion: argoproj.io/v1alpha1
-kind: Application
+kind: ApplicationSet
 metadata:
-  name: tenant-a-hello-world
+  name: tenant-hello-world
   namespace: argocd
 spec:
-  project: tenant-a
-  source:
-    repoURL: https://github.com/jmazumder/argo-cd-apps.git
-    targetRevision: main
-    path: manifests/hello-world
-  destination:
-    name: tenant-a
-    namespace: tenant-a
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            tenant: "true"
+  template:
+    metadata:
+      name: '{{.name}}-hello-world'
+    spec:
+      project: '{{.name}}'
+      source:
+        repoURL: https://github.com/jmazumder/argo-cd-apps.git
+        targetRevision: main
+        path: manifests/hello-world
+      destination:
+        name: '{{.name}}'
+        namespace: hello-world
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

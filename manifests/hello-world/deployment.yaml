@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: hello-world
-  namespace: tenant-a
+  namespace: hello-world
 spec:
   replicas: 1
   selector:
@@ -17,7 +17,7 @@ spec:
         - name: hello-world
           image: hashicorp/http-echo:1.0.0
           args:
-            - "-text=Hello from tenant-a"
+            - "-text=Hello from this tenant"
           ports:
             - name: http
               containerPort: 5678
